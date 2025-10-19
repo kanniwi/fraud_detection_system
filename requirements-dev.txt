@@ -1,0 +1,12 @@
+fastapi
+jinja2
+loguru
+sqlalchemy
+psycopg2-binary
+pydantic
+redis
+rq
+python-telegram-bot
+requests
+tenacity
+email-validator
