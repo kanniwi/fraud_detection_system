@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+    <title>Rules Admin</title>
+</head>
+<body>
+<h1>Rules</h1>
+<table border="1">
+    <tr><th>ID</th><th>Name</th><th>Active</th><th>Params</th></tr>
+    {% for r in rules %}
+    <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.active }}</td>
+        <td>{{ r.params }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</body>
+</html>
