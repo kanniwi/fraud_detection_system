@@ -1,10 +1,47 @@
-from app.rules_engine import RulesEngine, ThresholdRule
+from app.rules_engine import ThresholdRule, PatternRule, MLRule, RulesEngine, CompositeRule
 
-# Тестовое правило
-rule = ThresholdRule(rule_id=1, name="BigTx", active=True, params={"field": "amount", "op": ">", "threshold": 100000})
-engine = RulesEngine([rule])
+rules = [
+    ThresholdRule(1, "Big Tx", True, {"field": "amount", "op": ">", "threshold": 1000}),
+    PatternRule(2, "Too Many Small", True, {"field": "amount", "count": 3, "window_sec": 60, "threshold": 100}),
+    MLRule(3, "ML Check", True, {"threshold": 0.7}),
+]
 
-# Тестовая транзакция
-tx = {"amount": 200000, "from": "user1", "to": "user2"}
-alerts = engine.apply_rules(tx)
-print(alerts)
+engine = RulesEngine(rules)
+
+def test_rules_engine():
+    tx = {"id": 1, "amount": 1200, "timestamp": "2025-10-20T12:00:00"}
+    history = [
+        {"id": 2, "amount": 50, "timestamp": "2025-10-20T11:59:20"},
+        {"id": 3, "amount": 60, "timestamp": "2025-10-20T11:59:40"},
+    ]
+    res = engine.apply_rules(tx, history)
+    assert isinstance(res, list)
+    assert any(r['rule_id'] == 1 for r in res)  # Проверяем, что сработало первое правило
+
+def test_pattern_rule():
+    tx = {"id": 4, "amount": 80, "timestamp": "2025-10-20T12:01:00"}
+    history = [
+        {"id": 2, "amount": 50, "timestamp": "2025-10-20T11:59:20"},
+        {"id": 3, "amount": 60, "timestamp": "2025-10-20T11:59:40"},
+    ]
+    pattern_rule = PatternRule(2, "Too Many Small", True, {"field": "amount", "count": 3, "window_sec": 120, "threshold": 100})
+    engine = RulesEngine([pattern_rule])
+    res = engine.apply_rules(tx, history)
+    assert res, "PatternRule должен сработать"
+
+def test_composite_rule():
+    threshold_rule = ThresholdRule(1, "Big Tx", True, {"field": "amount", "op": ">", "threshold": 1000})
+    pattern_rule = PatternRule(2, "Too Many Small", True, {"field": "amount", "count": 3, "window_sec": 120, "threshold": 100})
+    composite = CompositeRule(10, "Composite AND", True, {"operator": "AND", "rules": [1,2]}, rules_lookup={1: threshold_rule, 2: pattern_rule})
+    
+    engine = RulesEngine([threshold_rule, pattern_rule, composite])
+    
+    tx = {"id": 5, "amount": 1200, "timestamp": "2025-10-20T12:01:00"}
+    history = [
+        {"id": 2, "amount": 50, "timestamp": "2025-10-20T11:59:20"},
+        {"id": 3, "amount": 60, "timestamp": "2025-10-20T11:59:40"},
+    ]
+    
+    res = engine.apply_rules(tx, history)
+    assert any(r['rule_id'] == 10 for r in res), "CompositeRule должен сработать"
+
