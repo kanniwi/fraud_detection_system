@@ -1,4 +1,5 @@
 from app.rules_engine import ThresholdRule, PatternRule, MLRule, RulesEngine, CompositeRule
+from app.notifications import AlertDispatcher
 
 rules = [
     ThresholdRule(1, "Big Tx", True, {"field": "amount", "op": ">", "threshold": 1000}),
@@ -45,3 +46,16 @@ def test_composite_rule():
     res = engine.apply_rules(tx, history)
     assert any(r['rule_id'] == 10 for r in res), "CompositeRule должен сработать"
 
+
+#проверка уведомлений потом можно в другой файл перенести
+def test_dispatcher_logs(monkeypatch):
+    sent = []
+
+    def fake_logger(msg):
+        sent.append(msg)
+
+    dispatcher = AlertDispatcher(telegram_chat_id="123")
+    monkeypatch.setattr("app.notifications.logger.info", lambda m: sent.append(m))
+
+    dispatcher.send({"rule": "Test", "reason": "Example"})
+    assert any("Dispatching" in m for m in sent)

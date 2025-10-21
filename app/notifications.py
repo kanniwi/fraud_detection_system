@@ -1,9 +1,23 @@
-def send_webhook(payload: dict, url: str):
-    print(f"Webhook sent to {url}: {payload}")
+# app/notifications.py
+from loguru import logger
 
-def send_telegram(bot_token: str, chat_id: str, message: str):
-    print(f"Telegram message to {chat_id}: {message}")
+class AlertDispatcher:
+    def __init__(self, telegram_token=None, telegram_chat_id=None, webhook_url=None):
+        self.telegram_token = telegram_token
+        self.telegram_chat_id = telegram_chat_id
+        self.webhook_url = webhook_url
 
-def send_email(to_email: str, subject: str, body: str):
-    print(f"Email sent to {to_email}: {subject}\n{body}")
-# пока заглушки
+    def send(self, alert: dict):
+        """Отправляет оповещение по всем активным каналам"""
+        logger.info(f"Dispatching alert: {alert}")
+        self.send_telegram(alert)
+        self.send_webhook(alert)
+
+    def send_telegram(self, alert: dict):
+        logger.info(f"[TELEGRAM] To {self.telegram_chat_id}: {alert}")
+
+    def send_webhook(self, alert: dict):
+        logger.info(f"[WEBHOOK] To {self.webhook_url}: {alert}")
+
+    def send_email(self, to_email: str, subject: str, body: str):
+        logger.info(f"[EMAIL] To {to_email}: {subject}")

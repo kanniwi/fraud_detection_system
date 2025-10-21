@@ -5,16 +5,35 @@
 </head>
 <body>
 <h1>Rules</h1>
-<table border="1">
-    <tr><th>ID</th><th>Name</th><th>Active</th><th>Params</th></tr>
-    {% for r in rules %}
+<label>Show active only: <input type="checkbox" id="active_filter" checked></label>
+<table border="1" id="rules_table">
     <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Active</th>
+        <th>Params</th>
+        <th>Created At</th>
+        <th>Description</th>
+    </tr>
+    {% for r in rules %}
+    <tr class="rule_row">
         <td>{{ r.id }}</td>
         <td>{{ r.name }}</td>
         <td>{{ r.active }}</td>
         <td>{{ r.params }}</td>
+        <td>{{ r.get('created_at', 'N/A') }}</td>
+        <td>{{ r.get('description', '-') }}</td>
     </tr>
     {% endfor %}
 </table>
+<script>
+document.getElementById('active_filter').addEventListener('change', function() {
+    const rows = document.querySelectorAll('.rule_row');
+    rows.forEach(row => {
+        const active = row.children[2].innerText === 'True';
+        row.style.display = (this.checked && !active) ? 'none' : '';
+    });
+});
+</script>
 </body>
 </html>

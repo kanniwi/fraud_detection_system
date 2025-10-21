@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+    <title>Transactions Admin</title>
+</head>
+<body>
+<h1>Transactions</h1>
+<table border="1" id="tx_table">
+    <tr>
+        <th>ID</th>
+        <th>Amount</th>
+        <th>Rules Triggered</th>
+        <th>Timestamp</th>
+    </tr>
+    {% for t in transactions %}
+    <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.amount }}</td>
+        <td>{{ t.rules_triggered | join(', ') }}</td>
+        <td>{{ t.get('timestamp', 'N/A') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</body>
+</html>
