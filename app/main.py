@@ -15,6 +15,7 @@ app = FastAPI(title="Fraud Detection API")
 redis = Redis(host=os.getenv("REDIS_HOST", "localhost"), port=int(os.getenv("REDIS_PORT", "6379")))
 queue = Queue("transactions", connection=redis)
 
+
 def gen_corr() -> str:
     return str(uuid.uuid4())
 
@@ -47,3 +48,12 @@ def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_
 
     logger.info({"event":"ingest","correlation_id":corr,"tx_id":tx.id,"job_id":job.id})
     return {"transaction_id": tx.id, "correlation_id": corr, "job_id": job.id}
+
+@app.middleware("http")
+async def add_correlation(request: Request, call_next):
+    corr = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
+    request.state.correlation_id = corr
+    # Loguru bind — returns new logger; use as context if needed
+    response = await call_next(request)
+    response.headers["X-Correlation-ID"] = corr
+    return response
