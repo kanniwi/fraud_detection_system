@@ -42,20 +42,44 @@ class Transaction(Base):
     __tablename__ = "transactions"
 
     id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid)
-    correlation_id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), nullable=False, unique=True, default=gen_uuid)
+    correlation_id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False), nullable=False, unique=True, default=gen_uuid
+    )
+
+    # поле external_id для идемпотентности
+    external_id: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+        unique=True,
+        doc="optional idempotency key from client",
+    )
+
     amount: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(8), nullable=False, default="EUR")
     from_account: Mapped[str] = mapped_column(String(255), nullable=False)
     to_account: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[str] = mapped_column(String(50), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    status: Mapped[TxStatus] = mapped_column(Enum(TxStatus, name="txstatus_enum"), nullable=False, default=TxStatus.RECEIVED)
+    status: Mapped[TxStatus] = mapped_column(
+        Enum(TxStatus, name="txstatus_enum"), nullable=False, default=TxStatus.RECEIVED
+    )
     raw_payload: Mapped[Optional[Dict]] = mapped_column(JSONB, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
 
-    results: Mapped[List["TransactionResult"]] = relationship("TransactionResult", back_populates="transaction", cascade="all, delete-orphan")
+    results: Mapped[List["TransactionResult"]] = relationship(
+        "TransactionResult", back_populates="transaction", cascade="all, delete-orphan"
+    )
 
+    __table_args__ = (
+        Index("ix_transactions_timestamp", "timestamp"),
+        UniqueConstraint("correlation_id", name="uq_transactions_correlation_id"),
+        UniqueConstraint("external_id", name="uq_transactions_external_id"),
+    )
 
 # ---------- Transaction Results ----------
 class TransactionResult(Base):
