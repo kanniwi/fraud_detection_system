@@ -57,3 +57,8 @@ async def add_correlation(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Correlation-ID"] = corr
     return response
+
+from app.metrics import metrics_response
+@app.get("/metrics")
+def metrics():
+    return metrics_response()
