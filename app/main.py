@@ -8,6 +8,12 @@ from sqlalchemy import select
 from app.db.db import get_db, SessionLocal
 from app.db.models import Transaction as TxModel
 from app.schemas import TransactionIn, TransactionOut
+from app.rules_engine import engine as rules_engine
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from app.db.models import Transaction, TransactionResult
+
+templates = Jinja2Templates(directory="app/templates")
 
 app = FastAPI(title="Fraud Detection API")
 
@@ -62,3 +68,25 @@ from app.metrics import metrics_response
 @app.get("/metrics")
 def metrics():
     return metrics_response()
+
+@app.post("/admin/rules/reload")
+def reload_rules():
+    """Hot-reload правил из БД без перезапуска"""
+    rules_engine.reload()
+    return {"status": "reloaded", "count": len(rules_engine.rules)}
+
+@app.get("/admin/rules", response_class=HTMLResponse)
+def admin_rules(request: Request, db=Depends(get_db)):
+    from app.db.models import Rule
+    rules = db.query(Rule).order_by(Rule.created_at.desc()).all()
+    return templates.TemplateResponse("rules.html", {"request": request, "rules": rules})
+
+@app.get("/admin/transactions", response_class=HTMLResponse)
+def admin_transactions(request: Request, db=Depends(get_db)):
+    transactions = db.query(Transaction).order_by(Transaction.created_at.desc()).limit(100).all()
+    return templates.TemplateResponse("transactions.html", {"request": request, "transactions": transactions})
+
+@app.get("/admin/results", response_class=HTMLResponse)
+def admin_results(request: Request, db=Depends(get_db)):
+    results = db.query(TransactionResult).order_by(TransactionResult.created_at.desc()).limit(100).all()
+    return templates.TemplateResponse("results.html", {"request": request, "results": results})

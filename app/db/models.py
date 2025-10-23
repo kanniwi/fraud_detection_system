@@ -91,6 +91,7 @@ class TransactionResult(Base):
     ml_score: Mapped[Optional[Decimal]] = mapped_column(Numeric(5, 4), nullable=True)
     final_decision: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     logs: Mapped[Optional[Dict]] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     transaction: Mapped["Transaction"] = relationship("Transaction", back_populates="results")

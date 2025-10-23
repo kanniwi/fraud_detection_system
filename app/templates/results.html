@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+    <title>Transaction Results</title>
+</head>
+<body>
+<h1>Transaction Results</h1>
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Transaction ID</th>
+        <th>Triggered Rules</th>
+        <th>ML Score</th>
+        <th>Final Decision</th>
+        <th>Processed At</th>
+    </tr>
+    {% for r in results %}
+    <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.transaction_id }}</td>
+        <td>
+            {% for rule in r.triggered_rules %}
+                {{ rule.rule_name }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </td>
+        <td>{{ r.ml_score }}</td>
+        <td>{{ r.final_decision }}</td>
+        <td>{{ r.processed_at }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</body>
+</html>

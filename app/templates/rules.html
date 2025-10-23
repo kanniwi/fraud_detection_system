@@ -13,7 +13,6 @@
         <th>Active</th>
         <th>Params</th>
         <th>Created At</th>
-        <th>Description</th>
     </tr>
     {% for r in rules %}
     <tr class="rule_row">
@@ -21,8 +20,7 @@
         <td>{{ r.name }}</td>
         <td>{{ r.active }}</td>
         <td>{{ r.params }}</td>
-        <td>{{ r.get('created_at', 'N/A') }}</td>
-        <td>{{ r.get('description', '-') }}</td>
+        <td>{{ r.created_at }}</td>
     </tr>
     {% endfor %}
 </table>

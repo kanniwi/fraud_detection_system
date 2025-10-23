@@ -9,15 +9,31 @@
     <tr>
         <th>ID</th>
         <th>Amount</th>
-        <th>Rules Triggered</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Status</th>
+        <th>Triggered Rules</th> <!-- Новый столбец -->
         <th>Timestamp</th>
     </tr>
     {% for t in transactions %}
     <tr>
         <td>{{ t.id }}</td>
         <td>{{ t.amount }}</td>
-        <td>{{ t.rules_triggered | join(', ') }}</td>
-        <td>{{ t.get('timestamp', 'N/A') }}</td>
+        <td>{{ t.from_account }}</td>
+        <td>{{ t.to_account }}</td>
+        <td>{{ t.status.name }}</td>
+        <td>
+          {% if t.results %}
+            {% for r in t.results %}
+              {% for rule in r.triggered_rules %}
+                {{ rule.rule_name }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ t.timestamp }}</td>
     </tr>
     {% endfor %}
 </table>
