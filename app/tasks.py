@@ -3,9 +3,10 @@ from decimal import Decimal
 from loguru import logger
 from app.db.db import SessionLocal
 from app.db.models import Transaction, TransactionResult, TxStatus
-from app.rules_engine import engine  # Глобальный экземпляр
+from app.rules_engine import engine 
 
 def process_transaction(tx_id: str, correlation_id: str):
+    engine.reload()
     db = SessionLocal()
     try:
         tx = db.get(Transaction, tx_id)
