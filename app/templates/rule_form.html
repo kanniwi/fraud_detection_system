@@ -43,7 +43,7 @@
         }
         
         .form-container {
-            max-width: 800px;
+            max-width: 1000px;
             margin: 0 auto;
         }
         
@@ -88,61 +88,6 @@
             box-shadow: 0 0 0 3px rgba(33,150,243,0.1);
         }
         
-        .examples {
-            background: #f5f5f5;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 10px;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-        }
-        
-        .example-item {
-            margin: 8px 0;
-            padding: 8px;
-            background: white;
-            border-radius: 4px;
-            border-left: 3px solid #2196f3;
-        }
-        
-        .audit-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        
-        .audit-table th, .audit-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #e9ecef;
-        }
-        
-        .audit-table th {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            font-weight: 600;
-        }
-        
-        .message-success {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            color: #155724;
-            padding: 12px;
-            border-radius: 6px;
-            margin: 15px 0;
-            border-left: 4px solid #28a745;
-        }
-        
-        .message-error {
-            background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
-            color: #721c24;
-            padding: 12px;
-            border-radius: 6px;
-            margin: 15px 0;
-            border-left: 4px solid #dc3545;
-        }
-        
         .btn {
             padding: 12px 24px;
             border: none;
@@ -166,19 +111,9 @@
             color: white;
         }
         
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
-        }
-        
         .btn-back {
             background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
             color: white;
-        }
-        
-        .btn-back:hover {
-            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
-            color: white;
-            text-decoration: none;
         }
         
         .validate-btn {
@@ -190,12 +125,6 @@
             cursor: pointer;
             font-size: 12px;
             margin-top: 8px;
-            transition: all 0.3s ease;
-        }
-        
-        .validate-btn:hover {
-            background: linear-gradient(135deg, #1e7e34 0%, #155724 100%);
-            transform: translateY(-1px);
         }
         
         .status-indicator {
@@ -203,55 +132,174 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
-            transition: all 0.3s ease;
         }
         
         .status-active {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            background: #d4edda;
             color: #155724;
             border: 1px solid #28a745;
         }
         
         .status-inactive {
-            background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
+            background: #f8d7da;
             color: #721c24;
             border: 1px solid #dc3545;
         }
         
-        .change-create {
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        .message-success {
+            background: #d4edda;
             color: #155724;
-            font-size: 11px;
-            font-weight: 600;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
         }
         
-        .change-delete {
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
+        .message-error {
+            background: #f8d7da;
             color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #dc3545;
+        }
+        
+        /* Composite Rule Builder */
+        #composite_helper {
+            animation: fadeIn 0.3s ease;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border: 2px solid #2196f3;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #rules_checkboxes {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ced4da;
+            padding: 10px;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        #rules_checkboxes label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        #rules_checkboxes label:hover {
+            background: #f8f9fa;
+        }
+        
+        .rule-type-badge {
+            margin-left: 8px;
+            padding: 2px 8px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
             font-size: 11px;
             font-weight: 600;
         }
         
-        .change-update {
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-            color: #856404;
-            font-size: 11px;
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .audit-table th, .audit-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .audit-table th {
+            background: #f8f9fa;
             font-weight: 600;
+        }
+
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;  /* ✅ Убираем зазор */
+            padding-top: 5px;  /* ✅ Добавляем внутренний отступ сверху */
+        }
+
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover {  /* ✅ Меню остается открытым при наведении на него */
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
         }
     </style>
 </head>
 <body>
 <nav class="main-nav">
     <div class="nav-links">
-        <a href="/admin/rules" class="nav-link active">📋 Rules</a>
-        <a href="/admin/transactions" class="nav-link">💰 Transactions</a>
-        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link {% if '/admin/rules' in request.path %}active{% endif %}">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
+        
+        <!-- Dropdown для админских функций -->
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+                <a href="/metrics" class="dropdown-item" target="_blank">📊 Metrics</a>
+            </div>
+        </div>
     </div>
 </nav>
 
@@ -274,35 +322,50 @@
                 <div class="form-group">
                     <label>Name:</label>
                     <input name="name" type="text" value="{{ rule.name if rule else '' }}" required 
-                           placeholder="Enter rule name (e.g., 'High Amount Alert')">
+                           placeholder="Enter rule name">
                 </div>
                 
                 <div class="form-group">
                     <label>Type:</label>
                     <select name="type" id="rule_type" onchange="updateExamples()">
-                        <option value="THRESHOLD" {% if rule and rule.type.name == 'THRESHOLD' %}selected{% endif %}>
-                            THRESHOLD - Amount/value based rules
-                        </option>
-                        <option value="PATTERN" {% if rule and rule.type.name == 'PATTERN' %}selected{% endif %}>
-                            PATTERN - Behavioral pattern detection
-                        </option>
-                        <option value="ML" {% if rule and rule.type.name == 'ML' %}selected{% endif %}>
-                            ML - Machine learning based scoring
-                        </option>
-                        <option value="COMPOSITE" {% if rule and rule.type.name == 'COMPOSITE' %}selected{% endif %}>
-                            COMPOSITE - Combination of multiple rules
-                        </option>
+                        <option value="THRESHOLD" {% if rule and rule.type.name == 'THRESHOLD' %}selected{% endif %}>THRESHOLD</option>
+                        <option value="PATTERN" {% if rule and rule.type.name == 'PATTERN' %}selected{% endif %}>PATTERN</option>
+                        <option value="ML" {% if rule and rule.type.name == 'ML' %}selected{% endif %}>ML</option>
+                        <option value="COMPOSITE" {% if rule and rule.type.name == 'COMPOSITE' %}selected{% endif %}>COMPOSITE</option>
                     </select>
                 </div>
                 
                 <div class="form-group">
                     <label>Parameters (JSON):</label>
-                    <textarea name="params" id="params_field" rows="6" required 
-                              placeholder="Enter rule parameters in JSON format">{{ rule.params | tojson if rule else '{}' }}</textarea>
-                    <button type="button" onclick="validateJSON()" class="validate-btn">
-                        Validate JSON
-                    </button>
+                    <textarea name="params" id="params_field" rows="6" required>{{ rule.params | tojson if rule else '{}' }}</textarea>
+                    <button type="button" onclick="validateJSON()" class="validate-btn">Validate JSON</button>
                     <span id="json_status"></span>
+                </div>
+                
+                <!-- Composite Rule Helper -->
+                <div id="composite_helper" style="display: none;">
+                    <h4>🔗 Composite Rule Builder</h4>
+                    <p style="margin-bottom: 10px;">Select rules to combine:</p>
+                    
+                    <div style="margin-bottom: 10px;">
+                        <label>Operator:</label>
+                        <select id="composite_operator" style="padding: 8px; border-radius: 4px; border: 1px solid #ced4da; width: 100%;">
+                            <option value="AND">AND (all rules must trigger)</option>
+                            <option value="OR">OR (at least one rule must trigger)</option>
+                            <option value="NOT">NOT (no rules should trigger)</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 10px;">
+                        <label>Available Rules:</label>
+                        <div id="rules_checkboxes">
+                            <!-- Загружается динамически через JS -->
+                        </div>
+                    </div>
+                    
+                    <button type="button" onclick="generateCompositeParams()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; width: 100%;">
+                        ✨ Generate Parameters
+                    </button>
                 </div>
                 
                 <div class="form-group">
@@ -324,60 +387,29 @@
         
         <div class="form-section">
             <h3>Parameter Examples</h3>
-            <div id="examples_container">
-                <div class="example-item">
-                    <strong>THRESHOLD:</strong><br>
-                    <code>{"field": "amount", "op": ">", "threshold": 100000}</code><br>
-                    <small>Triggers when amount > 100,000</small>
-                </div>
-                <div class="example-item">
-                    <strong>PATTERN:</strong><br>
-                    <code>{"field": "amount", "count": 3, "window_sec": 120, "threshold": 1000}</code><br>
-                    <small>Triggers when 3+ transactions ≤ 1000 in 120 seconds</small>
-                </div>
-                <div class="example-item">
-                    <strong>ML:</strong><br>
-                    <code>{"threshold": 0.7}</code><br>
-                    <small>Triggers when ML risk score > 0.7</small>
-                </div>
-                <div class="example-item">
-                    <strong>COMPOSITE:</strong><br>
-                    <code>{"operator": "AND", "rules": ["rule-id-1", "rule-id-2"]}</code><br>
-                    <small>Triggers when all specified rules trigger</small>
-                </div>
-            </div>
-            
-            <h4>Common Parameters:</h4>
-            <div class="examples">
-                <div style="margin-bottom: 15px;">
-                    <strong>Threshold Operators:</strong>
-                    <ul style="margin: 5px 0; padding-left: 20px;">
-                        <li><code>">"</code> - greater than</li>
-                        <li><code>">="</code> - greater than or equal</li>
-                        <li><code>"<"</code> - less than</li>
-                        <li><code>"<="</code> - less than or equal</li>
-                        <li><code>"=="</code> - equal to</li>
-                        <li><code>"!="</code> - not equal to</li>
-                    </ul>
-                </div>
+            <div style="font-size: 13px;">
+                <p><strong>THRESHOLD:</strong></p>
+                <code style="background: #f5f5f5; padding: 10px; display: block; border-radius: 4px; margin-bottom: 15px;">
+                    {"field": "amount", "op": ">", "threshold": 100000}
+                </code>
                 
-                <div style="margin-bottom: 15px;">
-                    <strong>Pattern Fields:</strong>
-                    <ul style="margin: 5px 0; padding-left: 20px;">
-                        <li><code>"amount"</code> - transaction amount</li>
-                        <li><code>"count"</code> - number of transactions</li>
-                        <li><code>"window_sec"</code> - time window in seconds</li>
-                    </ul>
-                </div>
+                <p><strong>PATTERN:</strong></p>
+                <code style="background: #f5f5f5; padding: 10px; display: block; border-radius: 4px; margin-bottom: 15px;">
+                    {"field": "amount", "count": 3, "window_sec": 120, "threshold": 1000}
+                </code>
                 
-                <div style="margin-bottom: 15px;">
-                    <strong>Composite Operators:</strong>
-                    <ul style="margin: 5px 0; padding-left: 20px;">
-                        <li><code>"AND"</code> - all rules must trigger</li>
-                        <li><code>"OR"</code> - any rule must trigger</li>
-                        <li><code>"NOT"</code> - no rules must trigger</li>
-                    </ul>
-                </div>
+                <p><strong>ML:</strong></p>
+                <code style="background: #f5f5f5; padding: 10px; display: block; border-radius: 4px; margin-bottom: 15px;">
+                    {"threshold": 0.7, "model_path": "app/static/fraud_model_v1.pkl"}
+                </code>
+                
+                <p><strong>COMPOSITE:</strong></p>
+                <code style="background: #f5f5f5; padding: 10px; display: block; border-radius: 4px;">
+                    {"operator": "AND", "rules": ["uuid-1", "uuid-2"]}
+                </code>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">
+                    💡 Use the Composite Builder above to generate this automatically!
+                </p>
             </div>
         </div>
     </div>
@@ -397,11 +429,7 @@
             <tr>
                 <td>{{ audit.ts.strftime('%Y-%m-%d %H:%M:%S') }}</td>
                 <td>{{ audit.changed_by or 'System' }}</td>
-                <td>
-                    <span class="{% if audit.change_type == 'CREATE' %}change-create{% elif audit.change_type == 'DELETE' %}change-delete{% else %}change-update{% endif %}">
-                        {{ audit.change_type }}
-                    </span>
-                </td>
+                <td>{{ audit.change_type }}</td>
                 <td>
                     <details>
                         <summary style="cursor: pointer;">View Changes</summary>
@@ -426,20 +454,79 @@
 </div>
 
 <script>
-function updateExamples() {
-    const examples = {
-        'THRESHOLD': '{"field": "amount", "op": ">", "threshold": 100000}',
-        'PATTERN': '{"field": "amount", "count": 3, "window_sec": 120, "threshold": 1000}',
-        'ML': '{"threshold": 0.7}',
-        'COMPOSITE': '{"operator": "AND", "rules": []}'
-    };
-    
+let availableRules = [];
+
+async function updateExamples() {
     const type = document.getElementById('rule_type').value;
+    const compositeHelper = document.getElementById('composite_helper');
     
-    // Всегда обновляем без вопросов
-    document.getElementById('params_field').value = examples[type] || '{}';
+    if (type === 'COMPOSITE') {
+        compositeHelper.style.display = 'block';
+        await loadAvailableRules();
+    } else {
+        compositeHelper.style.display = 'none';
+        const examples = {
+            'THRESHOLD': '{"field": "amount", "op": ">", "threshold": 100000}',
+            'PATTERN': '{"field": "amount", "count": 3, "window_sec": 120, "threshold": 1000}',
+            'ML': '{"threshold": 0.7, "model_path": "app/static/fraud_model_v1.pkl"}'
+        };
+        document.getElementById('params_field').value = examples[type] || '{}';
+    }
     
     setTimeout(validateJSON, 100);
+}
+
+async function loadAvailableRules() {
+    try {
+        const response = await fetch('/admin/rules/list/json');
+        const data = await response.json();
+        availableRules = data.rules;
+        
+        const container = document.getElementById('rules_checkboxes');
+        container.innerHTML = '';
+        
+        if (availableRules.length === 0) {
+            container.innerHTML = '<p style="color: #6c757d; padding: 10px;">No active rules available. Create some rules first.</p>';
+            return;
+        }
+        
+        availableRules.forEach(rule => {
+            const checkbox = document.createElement('div');
+            checkbox.innerHTML = `
+                <label>
+                    <input type="checkbox" value="${rule.id}" style="margin-right: 8px;">
+                    <span style="font-weight: 500;">${rule.name}</span>
+                    <span class="rule-type-badge">${rule.type}</span>
+                </label>
+            `;
+            container.appendChild(checkbox);
+        });
+    } catch (error) {
+        console.error('Failed to load rules:', error);
+        document.getElementById('rules_checkboxes').innerHTML = '<p style="color: red; padding: 10px;">Failed to load rules</p>';
+    }
+}
+
+function generateCompositeParams() {
+    const operator = document.getElementById('composite_operator').value;
+    const checkboxes = document.querySelectorAll('#rules_checkboxes input[type="checkbox"]:checked');
+    
+    if (checkboxes.length === 0) {
+        alert('⚠️ Please select at least one rule');
+        return;
+    }
+    
+    const selectedRules = Array.from(checkboxes).map(cb => cb.value);
+    
+    const params = {
+        operator: operator,
+        rules: selectedRules
+    };
+    
+    document.getElementById('params_field').value = JSON.stringify(params, null, 2);
+    validateJSON();
+    
+    alert(`✅ Generated parameters for ${selectedRules.length} rules with ${operator} operator`);
 }
 
 function validateJSON() {
@@ -447,7 +534,6 @@ function validateJSON() {
     const status = document.getElementById('json_status');
     const ruleType = document.getElementById('rule_type').value;
     
-    // Проверка пустого поля
     if (!textarea.value.trim()) {
         status.innerHTML = ' <span style="color: red;">✗ Field is required</span>';
         textarea.style.borderColor = 'red';
@@ -463,7 +549,7 @@ function validateJSON() {
             status.innerHTML = ' <span style="color: green;">✓ Valid JSON and Parameters</span>';
             textarea.style.borderColor = 'green';
         } else {
-            status.innerHTML = ' <span style="color: orange;">⚠ Valid JSON but: ' + validation.errors.join(', ') + '</span>';
+            status.innerHTML = ' <span style="color: orange;">⚠ ' + validation.errors.join(', ') + '</span>';
             textarea.style.borderColor = 'orange';
         }
     } catch (e) {
@@ -477,64 +563,27 @@ function validateRuleParams(ruleType, params) {
     
     switch(ruleType) {
         case 'THRESHOLD':
-            if (!params.field) {
-                errors.push('missing "field" parameter');
-            } else if (!['amount', 'currency', 'type'].includes(params.field)) {
-                errors.push('"field" should be "amount", "currency", or "type"');
-            }
-            
-            if (!params.op) {
-                errors.push('missing "op" parameter');
-            } else if (!['>', '>=', '<', '<=', '==', '!='].includes(params.op)) {
-                errors.push('"op" should be one of: >, >=, <, <=, ==, !=');
-            }
-            
-            if (params.threshold === undefined || params.threshold === null) {
-                errors.push('missing "threshold" parameter');
-            } else if (typeof params.threshold !== 'number') {
-                errors.push('"threshold" should be a number');
-            }
+            if (!params.field) errors.push('missing "field"');
+            if (!params.op) errors.push('missing "op"');
+            if (params.threshold === undefined) errors.push('missing "threshold"');
             break;
             
         case 'PATTERN':
-            if (!params.field) {
-                errors.push('missing "field" parameter');
-            } else if (!['amount', 'currency', 'type'].includes(params.field)) {
-                errors.push('"field" should be "amount", "currency", or "type"');
-            }
-            
-            if (!params.count || typeof params.count !== 'number' || params.count < 1) {
-                errors.push('"count" should be a positive number');
-            }
-            
-            if (!params.window_sec || typeof params.window_sec !== 'number' || params.window_sec < 1) {
-                errors.push('"window_sec" should be a positive number');
-            }
-            
-            if (params.threshold === undefined || typeof params.threshold !== 'number') {
-                errors.push('"threshold" should be a number');
-            }
+            if (!params.field) errors.push('missing "field"');
+            if (!params.count) errors.push('missing "count"');
+            if (!params.window_sec) errors.push('missing "window_sec"');
+            if (params.threshold === undefined) errors.push('missing "threshold"');
             break;
             
         case 'ML':
-            if (params.threshold === undefined || typeof params.threshold !== 'number') {
-                errors.push('"threshold" should be a number');
-            } else if (params.threshold < 0 || params.threshold > 1) {
-                errors.push('"threshold" should be between 0 and 1');
-            }
+            if (params.threshold === undefined) errors.push('missing "threshold"');
+            if (!params.model_path) errors.push('missing "model_path"');
             break;
             
         case 'COMPOSITE':
-            if (!params.operator) {
-                errors.push('missing "operator" parameter');
-            } else if (!['AND', 'OR', 'NOT'].includes(params.operator)) {
-                errors.push('"operator" should be "AND", "OR", or "NOT"');
-            }
-            
-            if (!params.rules || !Array.isArray(params.rules)) {
-                errors.push('"rules" should be an array of rule IDs');
-            } else if (params.rules.length === 0) {
-                errors.push('"rules" array should not be empty');
+            if (!params.operator) errors.push('missing "operator"');
+            if (!params.rules || !Array.isArray(params.rules) || params.rules.length === 0) {
+                errors.push('"rules" should be a non-empty array');
             }
             break;
     }
@@ -545,7 +594,6 @@ function validateRuleParams(ruleType, params) {
     };
 }
 
-// Update status indicator when checkbox changes
 document.querySelector('input[name="active"]').addEventListener('change', function() {
     const indicator = document.getElementById('status_indicator');
     if (this.checked) {
@@ -557,24 +605,21 @@ document.querySelector('input[name="active"]').addEventListener('change', functi
     }
 });
 
-// Auto-validate JSON as user types
 document.getElementById('params_field').addEventListener('input', function() {
     clearTimeout(this.validateTimeout);
     this.validateTimeout = setTimeout(validateJSON, 500);
 });
 
-// Validate when rule type changes
 document.getElementById('rule_type').addEventListener('change', function() {
-    setTimeout(validateJSON, 100);
+    setTimeout(updateExamples, 100);
 });
 
-// Load example on page load if field is empty
 window.addEventListener('DOMContentLoaded', function() {
     const field = document.getElementById('params_field');
     if (!field.value.trim() || field.value.trim() === '{}') {
         updateExamples();
     } else {
-        validateJSON(); // Валидируем существующие данные
+        validateJSON();
     }
 });
 </script>

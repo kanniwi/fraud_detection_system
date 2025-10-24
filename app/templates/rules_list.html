@@ -3,7 +3,6 @@
 <head>
     <title>Rules Management</title>
     <style>
-        /* Навигация */
         .main-nav {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 15px 20px;
@@ -42,73 +41,12 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
         
-        .status-received { color: blue; font-weight: bold; }
-        .status-processed { color: green; font-weight: bold; }
-        .status-alerted { color: red; font-weight: bold; }
-        .status-failed { color: darkred; font-weight: bold; }
-        .status-processing { color: orange; font-weight: bold; }
-        
         .filter-container {
             margin: 15px 0;
             padding: 15px;
             background: #f8f9fa;
             border-radius: 8px;
             border: 1px solid #e9ecef;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        
-        .filter-container label {
-            margin-right: 20px;
-            font-weight: 500;
-        }
-        
-        .filter-container input, .filter-container select {
-            padding: 8px;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        
-        .pagination {
-            margin: 20px 0;
-            text-align: center;
-        }
-        
-        .pagination a {
-            margin: 0 5px;
-            padding: 10px 16px;
-            text-decoration: none;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
-            background: white;
-            color: #495057;
-            transition: all 0.3s ease;
-        }
-        
-        .pagination a:hover {
-            background: #e9ecef;
-            color: #495057;
-            transform: translateY(-1px);
-        }
-        
-        .export-btn {
-            background: #28a745;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 6px;
-            text-decoration: none;
-            display: inline-block;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(40,167,69,0.2);
-        }
-        
-        .export-btn:hover {
-            background: #218838;
-            color: white;
-            text-decoration: none;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(40,167,69,0.3);
         }
         
         .btn-create {
@@ -120,7 +58,6 @@
             display: inline-block;
             font-weight: 500;
             transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(40,167,69,0.2);
         }
         
         .btn-create:hover {
@@ -128,7 +65,6 @@
             color: white;
             text-decoration: none;
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(40,167,69,0.3);
         }
         
         table {
@@ -138,7 +74,7 @@
         }
         
         th {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background: #f8f9fa;
             font-weight: 600;
             padding: 12px 8px;
         }
@@ -167,14 +103,78 @@
             border-radius: 3px;
             font-size: 12px;
         }
+
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;  /* ✅ Убираем зазор */
+            padding-top: 5px;  /* ✅ Добавляем внутренний отступ сверху */
+        }
+
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover {  /* ✅ Меню остается открытым при наведении на него */
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
     </style>
 </head>
 <body>
 <nav class="main-nav">
     <div class="nav-links">
-        <a href="/admin/rules" class="nav-link active">📋 Rules</a>
-        <a href="/admin/transactions" class="nav-link">💰 Transactions</a>
-        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link {% if '/admin/rules' in request.path %}active{% endif %}">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
+        
+        <!-- Dropdown для админских функций -->
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+                <a href="/metrics" class="dropdown-item" target="_blank">📊 Metrics</a>
+            </div>
+        </div>
     </div>
 </nav>
 
@@ -184,14 +184,6 @@
     <label>Show active only: <input type="checkbox" id="active_filter" checked></label>
     <label style="margin-left: 15px;">Search: 
         <input type="text" id="search_input" placeholder="Search by name or type...">
-    </label>
-    <label style="margin-left: 15px;">Sort by: 
-        <select id="sort_select">
-            <option value="name">Name</option>
-            <option value="type">Type</option>
-            <option value="created">Created Date</option>
-            <option value="active">Status</option>
-        </select>
     </label>
 </div>
 
@@ -223,14 +215,21 @@
                     {% if r.active %}✓ Active{% else %}✗ Inactive{% endif %}
                 </span>
             </td>
-            <td style="font-family: monospace; font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.params }}</td>
+            <td style="font-family: monospace; font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                {% if r.type.name == 'COMPOSITE' %}
+                    <strong>Operator:</strong> {{ r.params.get('operator', 'N/A') }}, 
+                    <strong>Rules:</strong> {{ r.params.get('rules', [])|length }} selected
+                {% else %}
+                    {{ r.params }}
+                {% endif %}
+            </td>
             <td style="font-family: monospace; font-size: 13px;">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
             <td>
                 <a href="/admin/rules/{{ r.id }}/edit" style="color: #007bff; text-decoration: none; font-weight: 500;">Edit</a> |
                 <a href="/admin/rules/{{ r.id }}/toggle" onclick="return confirm('Toggle active status?')" style="color: #007bff; text-decoration: none; font-weight: 500;">
                     {% if r.active %}Disable{% else %}Enable{% endif %}
                 </a> |
-                <a href="/admin/rules/{{ r.id }}/delete" onclick="return confirm('Are you sure you want to delete rule: {{ r.name }}? This action cannot be undone.')" style="color: red; text-decoration: none; font-weight: 500;">Delete</a>
+                <a href="/admin/rules/{{ r.id }}/delete" onclick="return confirm('Delete rule: {{ r.name }}?')" style="color: red; text-decoration: none; font-weight: 500;">Delete</a>
             </td>
         </tr>
         {% endfor %}
@@ -259,60 +258,10 @@ function searchAndFilter() {
     document.getElementById('total_count').textContent = visibleCount;
 }
 
-function sortTable() {
-    const table = document.getElementById('rules_table');
-    const tbody = table.tBodies[0];
-    const rows = Array.from(tbody.rows);
-    const sortBy = document.getElementById('sort_select').value;
-    
-    rows.sort((a, b) => {
-        let aVal, bVal;
-        switch(sortBy) {
-            case 'name':
-                aVal = a.cells[1].textContent.trim();
-                bVal = b.cells[1].textContent.trim();
-                break;
-            case 'type':
-                aVal = a.cells[2].textContent.trim();
-                bVal = b.cells[2].textContent.trim();
-                break;
-            case 'created':
-                aVal = new Date(a.cells[5].textContent.trim()).getTime();
-                bVal = new Date(b.cells[5].textContent.trim()).getTime();
-                return aVal - bVal;
-            case 'active':
-                aVal = a.dataset.active === 'True' ? '0' : '1';
-                bVal = b.dataset.active === 'True' ? '0' : '1';
-                break;
-            default:
-                return 0;
-        }
-        if (sortBy !== 'created') {
-            return aVal.localeCompare(bVal);
-        }
-    });
-    
-    rows.forEach(row => tbody.appendChild(row));
-    searchAndFilter();
-}
-
-function filterRules() {
-    searchAndFilter();
-    const checked = document.getElementById('active_filter').checked;
-    localStorage.setItem('show_active_only', checked ? '1' : '0');
-}
-
 document.getElementById('search_input').addEventListener('input', searchAndFilter);
-document.getElementById('active_filter').addEventListener('change', filterRules);
-document.getElementById('sort_select').addEventListener('change', sortTable);
+document.getElementById('active_filter').addEventListener('change', searchAndFilter);
 
-window.addEventListener('DOMContentLoaded', () => {
-    const saved = localStorage.getItem('show_active_only');
-    if (saved !== null) {
-        document.getElementById('active_filter').checked = saved === '1';
-    }
-    filterRules();
-});
+window.addEventListener('DOMContentLoaded', searchAndFilter);
 </script>
 </body>
 </html>

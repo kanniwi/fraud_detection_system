@@ -131,14 +131,78 @@
         .tx_row:hover {
             background: #f8f9fa;
         }
+
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;  /* ✅ Убираем зазор */
+            padding-top: 5px;  /* ✅ Добавляем внутренний отступ сверху */
+        }
+
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover {  /* ✅ Меню остается открытым при наведении на него */
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
     </style>
 </head>
 <body>
 <nav class="main-nav">
     <div class="nav-links">
-        <a href="/admin/rules" class="nav-link">📋 Rules</a>
-        <a href="/admin/transactions" class="nav-link active">💰 Transactions</a>
-        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link {% if '/admin/rules' in request.path %}active{% endif %}">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
+        
+        <!-- Dropdown для админских функций -->
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+                <a href="/metrics" class="dropdown-item" target="_blank">📊 Metrics</a>
+            </div>
+        </div>
     </div>
 </nav>
 

@@ -6,7 +6,7 @@ import csv
 from io import StringIO
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Depends, Request, Form
+from fastapi import FastAPI, HTTPException, Depends, Request, Form, UploadFile, File
 from fastapi.responses import RedirectResponse, HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -37,6 +37,33 @@ queue = Queue("transactions", connection=redis)
 
 def gen_corr() -> str:
     return str(uuid.uuid4())
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request, db=Depends(get_db)):
+    """Главная страница с навигацией и статистикой"""
+    from app.db.models import Rule, Transaction, TransactionResult
+    
+    # Собираем статистику
+    total_rules = db.query(Rule).filter(Rule.active == True).count()
+    total_transactions = db.query(Transaction).count()
+    total_alerts = db.query(TransactionResult).filter(TransactionResult.final_decision == "ALERT").count()
+    
+    alert_rate = 0
+    if total_transactions > 0:
+        alert_rate = round((total_alerts / total_transactions) * 100, 1)
+    
+    stats = {
+        "total_rules": total_rules,
+        "total_transactions": total_transactions,
+        "total_alerts": total_alerts,
+        "alert_rate": alert_rate
+    }
+    
+    return templates.TemplateResponse("index.html", {
+        "request": request,
+        "stats": stats
+    })
 
 
 @app.post("/transactions", response_model=TransactionOut, status_code=202)
@@ -174,6 +201,9 @@ def admin_rule_create(
         })
         db.commit()
 
+        # ✅ Автоматически перезагружаем правила после создания
+        rules_engine.reload()
+
         log.info({"event": "rule_created", "rule_id": rule.id, "name": rule.name})
         return templates.TemplateResponse("rule_form.html", {
             "request": request, "rule": rule, "message": "Rule created successfully!"
@@ -183,15 +213,6 @@ def admin_rule_create(
         return templates.TemplateResponse("rule_form.html", {
             "request": request, "rule": None, "message": f"Error: {str(e)}"
         })
-
-
-@app.get("/admin/rules/{rule_id}/edit", response_class=HTMLResponse)
-def admin_rule_edit(rule_id: str, request: Request, db=Depends(get_db)):
-    from app.db.models import Rule
-    rule = db.query(Rule).filter_by(id=rule_id).first()
-    if not rule:
-        raise HTTPException(status_code=404, detail="Rule not found")
-    return templates.TemplateResponse("rule_form.html", {"request": request, "rule": rule})
 
 
 @app.post("/admin/rules/{rule_id}/edit", response_class=HTMLResponse)
@@ -234,8 +255,9 @@ def admin_rule_update(
         create_audit_record(db, rule.id, "UPDATE", old_payload, new_payload)
         db.commit()
 
-        # reload rules in engine
+        # ✅ Автоматически перезагружаем правила после обновления
         rules_engine.reload()
+        
         log.info({"event": "rule_updated", "rule_id": rule.id})
 
         return templates.TemplateResponse("rule_form.html", {
@@ -246,6 +268,16 @@ def admin_rule_update(
         return templates.TemplateResponse("rule_form.html", {
             "request": request, "rule": rule, "message": f"Error: {str(e)}"
         })
+
+
+@app.get("/admin/rules/{rule_id}/edit", response_class=HTMLResponse)
+def admin_rule_edit(rule_id: str, request: Request, db=Depends(get_db)):
+    from app.db.models import Rule
+    rule = db.query(Rule).filter_by(id=rule_id).first()
+    if not rule:
+        raise HTTPException(status_code=404, detail="Rule not found")
+    return templates.TemplateResponse("rule_form.html", {"request": request, "rule": rule})
+
 
 
 @app.get("/admin/rules/{rule_id}/toggle")
@@ -355,3 +387,97 @@ def export_rules_csv(request: Request, db=Depends(get_db)):
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=rules.csv"}
     )
+
+@app.get("/admin/models/upload", response_class=HTMLResponse)
+def admin_model_upload_form(request: Request):
+    """Страница для загрузки ML-модели"""
+    return templates.TemplateResponse("model_upload.html", {"request": request, "message": None})
+
+@app.post("/admin/models/upload", response_class=HTMLResponse)
+async def upload_ml_model(
+    request: Request,
+    file: UploadFile = File(...),
+    version: str = Form(...),
+    db=Depends(get_db)
+):
+    log = getattr(request.state, "logger", logger)
+    
+    try:
+        # Валидация файла
+        if not file.filename:
+            return templates.TemplateResponse("model_upload.html", {
+                "request": request,
+                "message": "❌ Error: No file selected"
+            })
+        
+        if not file.filename.endswith('.pkl'):
+            return templates.TemplateResponse("model_upload.html", {
+                "request": request,
+                "message": "❌ Error: Only .pkl files are allowed"
+            })
+        
+        # Валидация версии
+        if not version or not version.replace('.', '').isdigit():
+            return templates.TemplateResponse("model_upload.html", {
+                "request": request,
+                "message": "❌ Error: Invalid version format (expected: 1.0, 2.1, etc.)"
+            })
+        
+        # Сохраняем файл
+        file_path = f"app/static/fraud_model_v{version}.pkl"
+        
+        # Создаем директорию если не существует
+        os.makedirs("app/static", exist_ok=True)
+        
+        # Читаем и сохраняем файл
+        content = await file.read()
+        if len(content) == 0:
+            return templates.TemplateResponse("model_upload.html", {
+                "request": request,
+                "message": "❌ Error: Uploaded file is empty"
+            })
+        
+        with open(file_path, "wb") as f:
+            f.write(content)
+        
+        # Очищаем кеш моделей
+        from app.rules_engine import MLRule
+        MLRule._model_cache.clear()
+        
+        # Перезагружаем правила
+        rules_engine.reload()
+        
+        log.info({
+            "event": "ml_model_uploaded", 
+            "version": version, 
+            "path": file_path,
+            "size_bytes": len(content)
+        })
+        
+        return templates.TemplateResponse("model_upload.html", {
+            "request": request,
+            "message": f"✅ Model v{version} uploaded successfully! ({len(content)} bytes). Rules reloaded."
+        })
+    
+    except Exception as e:
+        log.exception({"event": "ml_model_upload_error", "error": str(e)})
+        return templates.TemplateResponse("model_upload.html", {
+            "request": request,
+            "message": f"❌ Error: {str(e)}"
+        })
+    
+@app.get("/admin/rules/list/json")
+def list_rules_json(db=Depends(get_db)):
+    """Возвращает список активных правил для использования в UI"""
+    from app.db.models import Rule, RuleType
+    rules = db.query(Rule).filter(Rule.active == True, Rule.type != RuleType.COMPOSITE).all()
+    return {
+        "rules": [
+            {
+                "id": r.id,
+                "name": r.name,
+                "type": r.type.name
+            }
+            for r in rules
+        ]
+    }
