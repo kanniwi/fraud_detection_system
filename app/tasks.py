@@ -1,5 +1,6 @@
 # app/tasks.py
 import traceback
+import os
 from decimal import Decimal
 from loguru import logger
 from app.db.db import SessionLocal
@@ -10,9 +11,12 @@ from app.notifications import AlertDispatcher
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 # ----------------- Настройка глобального dispatcher -----------------
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
 dispatcher = AlertDispatcher(
-    telegram_token="8235610459:AAGPa2M-n6FrHAHtdYC56JbUlrlGKRgNUio",
-    telegram_chat_id="-1003209888418"  # Supergroup chat
+    telegram_token=TELEGRAM_BOT_TOKEN,
+    telegram_chat_id=TELEGRAM_CHAT_ID
 )
 
 # ----------------- Retry декоратор для уведомлений -----------------
