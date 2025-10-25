@@ -22,13 +22,20 @@ from app.rules_engine import engine as rules_engine
 # logger/metrics/middleware (предполагаются в проекте)
 from app.logger import logger  # global logger (loguru configured as JSON)
 from app.middleware import CorrelationIdMiddleware  # middleware that binds logger on request.state
-from app.metrics import TX_RECEIVED, metrics_response
+from app.metrics import TX_RECEIVED, metrics_response, cleanup_metrics
 
 templates = Jinja2Templates(directory="app/templates")
 
 app = FastAPI(title="Fraud Detection API")
 # register middleware (creates request.state.correlation_id and request.state.logger)
 app.add_middleware(CorrelationIdMiddleware)
+
+# Startup event: очистка старых метрик
+@app.on_event("startup")
+def startup_event():
+    """Очищаем старые файлы метрик при старте приложения"""
+    cleanup_metrics()
+    logger.info("✅ Application started, metrics cleaned")
 
 # Redis / RQ (env override supported)
 redis = Redis(host=os.getenv("REDIS_HOST", "localhost"), port=int(os.getenv("REDIS_PORT", "6379")))
@@ -113,8 +120,15 @@ def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_
     return {"transaction_id": tx.id, "correlation_id": corr, "job_id": job.id}
 
 
-@app.get("/metrics")
-def metrics():
+@app.get("/metrics", response_class=HTMLResponse)
+def metrics_dashboard(request: Request):
+    """Дашборд с визуализацией метрик через Grafana"""
+    return templates.TemplateResponse("metrics_dashboard.html", {"request": request})
+
+
+@app.get("/metrics/prometheus")
+def metrics_prometheus():
+    """Raw Prometheus метрики для scraping"""
     return metrics_response()
 
 
