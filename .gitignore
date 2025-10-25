@@ -24,8 +24,7 @@ env/
 *.sqlite3
 
 # Docker
-*.dockerignore
-*.env
+.env
 docker-compose.override.yml
 
 # macOS
@@ -33,3 +32,6 @@ docker-compose.override.yml
 
 # Windows
 Thumbs.db
+
+# Prometheus multiprocess metrics
+metrics_data/

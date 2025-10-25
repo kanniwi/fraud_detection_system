@@ -8,6 +8,7 @@ pydantic>=2.12,<2.13
 python-multipart
 numpy
 scikit-learn
+uvicorn>=0.24,<1.0
 
 
 # Queue
