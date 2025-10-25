@@ -79,6 +79,9 @@ from fastapi import HTTPException
 
 @app.post("/transactions", response_model=TransactionOut, status_code=202)
 def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_db)):
+    # ✅ Инкрементируем метрику при каждом приеме транзакции
+    TX_RECEIVED.inc()
+
     now = datetime.now(timezone.utc)
     # Проверка timestamp
     if not payload.timestamp:
