@@ -4,6 +4,7 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
+import os
 
 # 🎯 Генерируем более реалистичный датасет (100 примеров)
 np.random.seed(42)
@@ -28,7 +29,9 @@ X = np.vstack([X_normal, X_fraud])
 y = np.hstack([np.zeros(60), np.ones(40)])
 
 # Разделяем на train/test
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
 # Нормализуем
 scaler = StandardScaler()
@@ -37,9 +40,7 @@ X_test_scaled = scaler.transform(X_test)
 
 # 🌲 Используем Random Forest (более надежная модель)
 model = RandomForestClassifier(
-    n_estimators=50,  # 50 деревьев
-    max_depth=5,
-    random_state=42
+    n_estimators=50, max_depth=5, random_state=42  # 50 деревьев
 )
 model.fit(X_train_scaled, y_train)
 
@@ -49,20 +50,19 @@ test_acc = model.score(X_test_scaled, y_test)
 
 # Сохраняем
 model_data = {
-    'model': model,
-    'scaler': scaler,
-    'version': '1.0',
-    'train_accuracy': train_acc,
-    'test_accuracy': test_acc,
-    'features': ['amount', 'hour_of_day', 'is_weekend', 'account_age_days'],
-    'trained_at': '2025-10-24'
+    "model": model,
+    "scaler": scaler,
+    "version": "1.0",
+    "train_accuracy": train_acc,
+    "test_accuracy": test_acc,
+    "features": ["amount", "hour_of_day", "is_weekend", "account_age_days"],
+    "trained_at": "2025-10-24",
 }
 
-# Создаем папку если не существует
-import os
-os.makedirs('app/static', exist_ok=True)
 
-with open('app/static/fraud_model_v1.pkl', 'wb') as f:
+os.makedirs("app/static", exist_ok=True)
+
+with open("app/static/fraud_model_v1.pkl", "wb") as f:
     pickle.dump(model_data, f)
 
 print("✅ Model trained and saved to app/static/fraud_model_v1.pkl")
@@ -74,6 +74,6 @@ print(f"📋 Features: {model_data['features']}")
 # Проверяем предсказание на примере
 test_example = scaler.transform([[150000, 3, 1, 2]])  # Подозрительная транзакция
 fraud_prob = model.predict_proba(test_example)[0][1]
-print(f"\n🔍 Test prediction:")
-print(f"   Transaction: 150,000 руб at 3 AM, weekend, 2 days old account")
+print("\n🔍 Test prediction:")
+print("   Transaction: 150,000 руб at 3 AM, weekend, 2 days old account")
 print(f"   Fraud probability: {fraud_prob:.2%}")

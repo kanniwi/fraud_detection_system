@@ -27,14 +27,19 @@ SMTP_FROM = os.getenv("SMTP_FROM")
 dispatcher = AlertDispatcher(
     telegram_token=TELEGRAM_BOT_TOKEN,
     telegram_chat_id=TELEGRAM_CHAT_ID,
-    smtp_conf={
-        "host": SMTP_HOST,
-        "port": SMTP_PORT,
-        "username": SMTP_USERNAME,
-        "password": SMTP_PASSWORD,
-        "from": SMTP_FROM
-    } if SMTP_HOST else None
+    smtp_conf=(
+        {
+            "host": SMTP_HOST,
+            "port": SMTP_PORT,
+            "username": SMTP_USERNAME,
+            "password": SMTP_PASSWORD,
+            "from": SMTP_FROM,
+        }
+        if SMTP_HOST
+        else None
+    ),
 )
+
 
 # ----------------- Retry декоратор для уведомлений -----------------
 @retry(stop=stop_after_attempt(3), wait=wait_fixed(5))
@@ -42,20 +47,25 @@ def send_alert(alert: dict):
     """Tenacity-wrapped send to retry transient errors."""
     dispatcher.send(alert)
 
+
 # ----------------- Вспомогательные функции -----------------
-def _append_notification_log(res: TransactionResult, channel: str, status: str, message: str, db_session):
+def _append_notification_log(
+    res: TransactionResult, channel: str, status: str, message: str, db_session
+):
     """
     Append a notification attempt record into TransactionResult.logs.notifications and persist.
     """
     try:
         logs = res.logs or {}
         notifs: List[Dict[str, Any]] = logs.get("notifications", [])
-        notifs.append({
-            "channel": channel,
-            "status": status,
-            "message": message,
-            "ts": datetime.utcnow().isoformat() + "Z"
-        })
+        notifs.append(
+            {
+                "channel": channel,
+                "status": status,
+                "message": message,
+                "ts": datetime.utcnow().isoformat() + "Z",
+            }
+        )
         logs["notifications"] = notifs
         res.logs = logs
         db_session.add(res)
@@ -63,6 +73,7 @@ def _append_notification_log(res: TransactionResult, channel: str, status: str, 
     except Exception as e:
         # If logging to DB fails, don't interrupt main flow — just log locally.
         logger.exception({"event": "notification_log_failed", "error": str(e)})
+
 
 def _already_notified(res: TransactionResult) -> bool:
     """Return True if there is at least one successful notification recorded."""
@@ -73,6 +84,7 @@ def _already_notified(res: TransactionResult) -> bool:
         if n.get("status") == "sent":
             return True
     return False
+
 
 # ----------------- Основная функция обработки транзакции -----------------
 def process_transaction(tx_id: str, correlation_id: str):
@@ -98,7 +110,10 @@ def process_transaction(tx_id: str, correlation_id: str):
         # История для pattern-правил
         history = (
             db.query(Transaction)
-            .filter(Transaction.from_account == tx.from_account, Transaction.timestamp < tx.timestamp)
+            .filter(
+                Transaction.from_account == tx.from_account,
+                Transaction.timestamp < tx.timestamp,
+            )
             .order_by(Transaction.timestamp.desc())
             .limit(100)
             .all()
@@ -173,7 +188,12 @@ def process_transaction(tx_id: str, correlation_id: str):
                         "timestamp": tx.timestamp.isoformat() if tx.timestamp else None,
                         "triggered_rules": triggered,
                         "ml_score": float(ml_score) if ml_score is not None else None,
-                        "severity": "critical" if (ml_score and ml_score >= Decimal("0.9")) or float(tx.amount) > 100000 else "warning",
+                        "severity": (
+                            "critical"
+                            if (ml_score and ml_score >= Decimal("0.9"))
+                            or float(tx.amount) > 100000
+                            else "warning"
+                        ),
                         "correlation_id": correlation_id,
                         # emails optional; dispatcher will use default if missing
                     }
@@ -186,7 +206,9 @@ def process_transaction(tx_id: str, correlation_id: str):
                     except Exception as send_exc:
                         # логируем ошибку и сохраняем информацию в БД
                         msg = str(send_exc)
-                        log.exception({"event": "notification_send_failed", "error": msg})
+                        log.exception(
+                            {"event": "notification_send_failed", "error": msg}
+                        )
                         _append_notification_log(res, "telegram", "failed", msg, db)
 
             except Exception as e:
@@ -198,17 +220,33 @@ def process_transaction(tx_id: str, correlation_id: str):
 
         # Логируем причины
         if triggered:
-            reasons = [h.get("reason") or h.get("rule_name") for h in triggered if isinstance(h, dict)]
+            reasons = [
+                h.get("reason") or h.get("rule_name")
+                for h in triggered
+                if isinstance(h, dict)
+            ]
             if reasons:
                 log.info({"event": "trigger_reasons", "reasons": reasons})
 
-        log.info({"event": "processed", "decision": decision, "triggered_count": len(triggered)})
+        log.info(
+            {
+                "event": "processed",
+                "decision": decision,
+                "triggered_count": len(triggered),
+            }
+        )
         return True
 
     except Exception as exc:
         TX_ERRORS.inc()
         db.rollback()
-        log.exception({"event": "worker_error", "error": str(exc), "trace": traceback.format_exc()})
+        log.exception(
+            {
+                "event": "worker_error",
+                "error": str(exc),
+                "trace": traceback.format_exc(),
+            }
+        )
         return False
 
     finally:
