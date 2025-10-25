@@ -1,4 +1,5 @@
 # app/main.py
+from datetime import timezone, datetime
 import uuid
 import os
 import json
@@ -73,30 +74,29 @@ def index(request: Request, db=Depends(get_db)):
     })
 
 
+from datetime import datetime, timezone
+from fastapi import HTTPException
+
 @app.post("/transactions", response_model=TransactionOut, status_code=202)
 def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_db)):
-    """
-    Accept transaction, persist immediately, enqueue for async processing.
-    - idempotency via external_id (if present)
-    - correlation_id flows through logs and queue
-    """
-    log = getattr(request.state, "logger", logger)
-
-    # metric: received
-    TX_RECEIVED.inc()
+    now = datetime.now(timezone.utc)
+    # Проверка timestamp
+    if not payload.timestamp:
+        transaction_time = now
+    else:
+        if payload.timestamp > now:
+            raise HTTPException(status_code=400, detail="timestamp must not be in the future")
+        transaction_time = payload.timestamp
 
     # idempotency: external_id uniqueness
     if getattr(payload, "external_id", None):
-        try:
-            existing = db.execute(select(TxModel).where(TxModel.external_id == payload.external_id)).scalar_one_or_none()
-            if existing:
-                log.info({"event": "duplicate_external_id", "external_id": payload.external_id})
-                raise HTTPException(status_code=409, detail="Duplicate external_id")
-        except AttributeError:
-            # model may not yet include external_id column (temporary); log and continue
-            log.warning({"event": "external_id_missing_in_model"})
+        existing = db.execute(
+            select(TxModel).where(TxModel.external_id == payload.external_id)
+        ).scalar_one_or_none()
+        if existing:
+            raise HTTPException(status_code=409, detail="Duplicate external_id")
 
-    corr = request.headers.get("X-Correlation-ID") or gen_corr()
+    corr = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
 
     # create DB record
     tx = TxModel(
@@ -107,7 +107,7 @@ def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_
         from_account=payload.from_account,
         to_account=payload.to_account,
         type=payload.type,
-        timestamp=payload.timestamp,
+        timestamp=transaction_time,
     )
     db.add(tx)
     db.commit()
@@ -116,9 +116,11 @@ def create_transaction(payload: TransactionIn, request: Request, db=Depends(get_
     # enqueue: worker will receive (tx_id, correlation_id)
     job = queue.enqueue("app.tasks.process_transaction", tx.id, corr, job_timeout=300)
 
-    log.info({"event": "ingested", "correlation_id": corr, "tx_id": tx.id, "job_id": job.id})
-    return {"transaction_id": tx.id, "correlation_id": corr, "job_id": job.id}
-
+    return {
+        "transaction_id": tx.id,
+        "correlation_id": corr,
+        "job_id": job.id
+    }
 
 @app.get("/metrics", response_class=HTMLResponse)
 def metrics_dashboard(request: Request):
