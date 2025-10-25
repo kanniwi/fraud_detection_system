@@ -10,9 +10,11 @@ import requests
 from redis import Redis
 from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
 from jinja2 import Template
+from app.metrics import NOTIFICATIONS_SENT, NOTIFICATIONS_FAILED
 
 # Настройка из env (можно подключить через pydantic/Settings)
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+# Поддерживаем оба варианта названий переменных для совместимости
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 SMTP_HOST = os.getenv("SMTP_HOST")
 SMTP_PORT = int(os.getenv("SMTP_PORT") or 587)
@@ -20,7 +22,10 @@ SMTP_USERNAME = os.getenv("SMTP_USERNAME")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 SMTP_FROM = os.getenv("SMTP_FROM")
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:8000")
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/1")
+# Используем правильный Redis URL для worker
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = os.getenv("REDIS_PORT", "6379")
+REDIS_URL = os.getenv("REDIS_URL", f"redis://{REDIS_HOST}:{REDIS_PORT}/1")
 DEDUP_TTL = int(os.getenv("DEDUP_TTL_SECONDS", "300"))
 
 # минимальный уровень для каналов (debug<info<warning<critical)
@@ -119,8 +124,12 @@ class AlertDispatcher:
                 fn(alert)
                 # set dedup key
                 redis.setex(key, DEDUP_TTL, 1)
+                # increment success metric
+                NOTIFICATIONS_SENT.labels(channel=name).inc()
                 logger.info("Notification sent", channel=name, tx=alert.get("tx_id"))
             except Exception as e:
+                # increment failure metric
+                NOTIFICATIONS_FAILED.labels(channel=name).inc()
                 logger.exception("Failed to send alert via {}: {}", name, e)
 
     # Retry wrapping around low-level send functions

@@ -23,6 +23,11 @@ listen = ["transactions"]
 redis_conn = Redis(host=os.getenv("REDIS_HOST","localhost"), port=int(os.getenv("REDIS_PORT", "6379")))
 
 if __name__ == "__main__":
+    # Очищаем старые метрики перед запуском worker'а
+    from app.metrics import cleanup_metrics
+    cleanup_metrics()
+    print("✅ Worker started, metrics cleaned")
+    
     with Connection(redis_conn):
         worker = WindowsWorker(list(map(Queue, listen)))
         worker.work()
