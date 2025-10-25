@@ -160,11 +160,11 @@
 <nav class="main-nav">
     <div class="nav-links">
         <a href="/" class="nav-link">🏠 Home</a>
-        <a href="/admin/rules" class="nav-link {% if '/admin/rules' in request.path %}active{% endif %}">📋 Rules</a>
-        <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
-        <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
+        <a href="/admin/rules" class="nav-link active">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/metrics" class="nav-link">📊 Metrics</a>  <!-- ✅ Добавить эту строку -->
         
-        <!-- Dropdown для админских функций -->
         <div class="dropdown">
             <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
             <div class="dropdown-menu">
@@ -172,7 +172,6 @@
                 <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
                 <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
                 <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
-                <a href="/metrics" class="dropdown-item" target="_blank">📊 Metrics</a>
             </div>
         </div>
     </div>

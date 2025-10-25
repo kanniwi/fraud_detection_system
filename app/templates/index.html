@@ -3,23 +3,19 @@
 <head>
     <title>Fraud Detection System</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding: 0;
         }
         
         /* Навигация */
         .main-nav {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 15px 20px;
+            margin-bottom: 25px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         
@@ -54,16 +50,11 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
         
-        /* Dropdown */
         .dropdown {
             position: relative;
             display: inline-block;
         }
-        
-        .dropdown-toggle {
-            cursor: pointer;
-        }
-        
+        .dropdown-toggle { cursor: pointer; }
         .dropdown-menu {
             display: none;
             position: absolute;
@@ -77,12 +68,8 @@
             margin-top: 0;
             padding-top: 5px;
         }
-        
         .dropdown:hover .dropdown-menu,
-        .dropdown-menu:hover {
-            display: block;
-        }
-        
+        .dropdown-menu:hover { display: block; }
         .dropdown-item {
             padding: 12px 20px;
             color: #333;
@@ -90,46 +77,35 @@
             display: block;
             transition: background 0.2s;
         }
-        
         .dropdown-item:hover {
             background: #f8f9fa;
             color: #667eea;
         }
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { border-radius: 0 0 8px 8px; }
         
-        .dropdown-item:first-child {
-            border-radius: 8px 8px 0 0;
-        }
-        
-        .dropdown-item:last-child {
-            border-radius: 0 0 8px 8px;
+        /* Заголовок */
+        h1 {
+            color: white;
+            text-align: center;
+            margin: 0 0 30px 0;
+            font-size: 32px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
         
         /* Контент */
         .container {
-            max-width: 1100px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             overflow: hidden;
-            margin: 30px auto;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 36px;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
-        
-        .header p {
-            font-size: 18px;
-            opacity: 0.9;
         }
         
         .content {
@@ -239,7 +215,6 @@
     </style>
 </head>
 <body>
-<!-- ✅ Добавляем навигацию -->
 <nav class="main-nav">
     <div class="nav-links">
         <a href="/" class="nav-link active">🏠 Home</a>
@@ -261,71 +236,69 @@
     </div>
 </nav>
 
+<h1>🛡️ Fraud Detection System</h1>
+
 <div class="container">
-    <div class="header">
-        <h1>🛡️ Fraud Detection System</h1>
-        <p>Real-time transaction monitoring & rule management</p>
-    </div>
-    
-    <div class="content">
-        <div class="cards">
-            <a href="/admin/rules" class="card">
-                <div class="card-icon">📋</div>
-                <div class="card-title">Rules Management</div>
-                <div class="card-desc">Create, edit and manage fraud detection rules (Threshold, Pattern, ML, Composite)</div>
-            </a>
+    <div class="content-wrapper">
+        <div class="content">
+            <div class="cards">
+                <a href="/admin/rules" class="card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Rules Management</div>
+                    <div class="card-desc">Create, edit and manage fraud detection rules (Threshold, Pattern, ML, Composite)</div>
+                </a>
+                
+                <a href="/admin/transactions" class="card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Transactions</div>
+                    <div class="card-desc">View all processed transactions with filtering and search capabilities</div>
+                </a>
+                
+                <a href="/admin/results" class="card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Results & Analytics</div>
+                    <div class="card-desc">Review fraud alerts, ML scores, and decision analytics</div>
+                </a>
+                
+                <a href="/admin/models/upload" class="card">
+                    <div class="card-icon">🤖</div>
+                    <div class="card-title">ML Model Management</div>
+                    <div class="card-desc">Upload and manage fraud detection ML models with hot-reload support</div>
+                </a>
+            </div>
             
-            <a href="/admin/transactions" class="card">
-                <div class="card-icon">💰</div>
-                <div class="card-title">Transactions</div>
-                <div class="card-desc">View all processed transactions with filtering and search capabilities</div>
-            </a>
-            
-            <a href="/admin/results" class="card">
-                <div class="card-icon">📊</div>
-                <div class="card-title">Results & Analytics</div>
-                <div class="card-desc">Review fraud alerts, ML scores, and decision analytics</div>
-            </a>
-            
-            <!-- Карточка ML Model Management -->
-            <a href="/admin/models/upload" class="card">
-                <div class="card-icon">🤖</div>
-                <div class="card-title">ML Model Management</div>
-                <div class="card-desc">Upload and manage fraud detection ML models with hot-reload support</div>
-            </a>
-        </div>
-        
-        <div class="stats">
-            <h3>System Status</h3>
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <div class="stat-value">{{ stats.total_rules }}</div>
-                    <div class="stat-label">Active Rules</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">{{ stats.total_transactions }}</div>
-                    <div class="stat-label">Total Transactions</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">{{ stats.total_alerts }}</div>
-                    <div class="stat-label">Fraud Alerts</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">{{ stats.alert_rate }}%</div>
-                    <div class="stat-label">Alert Rate</div>
+            <div class="stats">
+                <h3>System Status</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_rules }}</div>
+                        <div class="stat-label">Active Rules</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_transactions }}</div>
+                        <div class="stat-label">Total Transactions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_alerts }}</div>
+                        <div class="stat-label">Fraud Alerts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.alert_rate }}%</div>
+                        <div class="stat-label">Alert Rate</div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-    <div class="footer">
-        <p>
-            💡 <strong>Quick Start:</strong><br>
-            POST transactions to <code>/transactions</code> endpoint<br>
-            <a href="/docs" target="_blank">📖 API Documentation</a> | 
-            <a href="/metrics" target="_blank">📊 Prometheus Metrics</a> | 
-            <a href="/admin/export/transactions.csv" download>📥 Export CSV</a>
-        </p>
+        
+        <div class="footer">
+            <p>
+                💡 <strong>Quick Start:</strong><br>
+                POST transactions to <code>/transactions</code> endpoint<br>
+                <a href="/docs" target="_blank">📖 API Documentation</a> | 
+                <a href="/metrics" target="_blank">📊 Prometheus Metrics</a> | 
+                <a href="/admin/export/transactions.csv" download>📥 Export CSV</a>
+            </p>
+        </div>
     </div>
 </div>
 </body>

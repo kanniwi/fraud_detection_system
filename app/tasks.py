@@ -176,7 +176,6 @@ def process_transaction(tx_id: str, correlation_id: str):
                         "severity": "critical" if (ml_score and ml_score >= Decimal("0.9")) or float(tx.amount) > 100000 else "warning",
                         "correlation_id": correlation_id,
                         # emails optional; dispatcher will use default if missing
-                        "notify_emails": ["bardinaanny@gmail.com"]
                     }
 
                     # Отправляем (retry обёртка)

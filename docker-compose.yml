@@ -1,19 +1,17 @@
-version: '3.9'
-
 services:
   postgres:
     image: postgres:15
     restart: always
     environment:
-      POSTGRES_DB: fraud_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB}          
+      POSTGRES_USER: ${POSTGRES_USER}       
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}  
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fraud_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -35,14 +33,14 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/fraud_db
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: fraud_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      DATABASE_URL: ${DATABASE_URL}
+      POSTGRES_HOST: postgres  
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis  
+      REDIS_PORT: ${REDIS_PORT}
       PROMETHEUS_MULTIPROC_DIR: /app/metrics_data
     volumes:
       - ./app:/app/app
@@ -50,7 +48,7 @@ services:
     command: >
       bash -lc "
         echo '⏳ Ждём Postgres...' &&
-        until pg_isready -h postgres -p 5432 -U postgres; do sleep 1; done &&
+        until pg_isready -h postgres -p ${POSTGRES_PORT} -U ${POSTGRES_USER}; do sleep 1; done &&
         echo '✅ Postgres готов' &&
         echo '🔄 Запускаем миграции...' &&
         alembic -c /app/alembic.ini upgrade head &&
@@ -66,19 +64,18 @@ services:
       redis:
         condition: service_started
 
-
   worker:
     build: .
     restart: always
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/fraud_db
+      DATABASE_URL: ${DATABASE_URL}
       POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: fraud_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_PORT: ${REDIS_PORT}
       PROMETHEUS_MULTIPROC_DIR: /app/metrics_data
       APP_BASE_URL: http://app:8000
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
