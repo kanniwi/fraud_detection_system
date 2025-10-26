@@ -35,7 +35,7 @@ MIN_LEVEL_EMAIL = os.getenv("NOTIFY_MIN_LEVEL_EMAIL", "info")
 
 redis = Redis.from_url(REDIS_URL)
 
-# Простейшие шаблоны 
+# Простейшие шаблоны
 DEFAULT_TEMPLATES = {
     "telegram": (
         "ALERT!\n"
@@ -55,8 +55,9 @@ DEFAULT_TEMPLATES = {
         "<p><b>Severity:</b> {{ severity }}</p>"
         "{% if triggered_rules %}<ul>{% for r in triggered_rules %}<li><b>{{ r.rule_name }}</b>: {{ r.reason }}{% if r.ml_score %} (ml={{ '%.3f'|format(r.ml_score) }}){% endif %}</li>{% endfor %}</ul>{% endif %}"
         "<p><a href='{{ link }}'>Open transaction</a></p>"
-    )
+    ),
 }
+
 
 def _render_template(template_str: str, ctx: dict) -> str:
     try:
@@ -66,6 +67,7 @@ def _render_template(template_str: str, ctx: dict) -> str:
         logger.exception("Template render error: {}", e)
         # fallback to JSON
         return json.dumps(ctx, ensure_ascii=False, default=str)
+
 
 def _dedup_key(channel: str, alert: Dict) -> str:
     """
@@ -79,6 +81,7 @@ def _dedup_key(channel: str, alert: Dict) -> str:
     h = hashlib.sha1(base.encode("utf-8")).hexdigest()
     return f"notify:dedup:{channel}:{h}"
 
+
 def _should_send(channel: str, severity: str) -> bool:
     lvl = LEVEL_ORDER.get(severity, 20)
     if channel == "telegram":
@@ -87,9 +90,15 @@ def _should_send(channel: str, severity: str) -> bool:
         return lvl >= LEVEL_ORDER.get(MIN_LEVEL_EMAIL, 20)
     return True
 
+
 class AlertDispatcher:
-    def __init__(self, telegram_token: Optional[str] = TELEGRAM_TOKEN, telegram_chat_id: Optional[str] = TELEGRAM_CHAT_ID,
-                 smtp_conf: Optional[dict] = None, templates: Optional[dict] = None):
+    def __init__(
+        self,
+        telegram_token: Optional[str] = TELEGRAM_TOKEN,
+        telegram_chat_id: Optional[str] = TELEGRAM_CHAT_ID,
+        smtp_conf: Optional[dict] = None,
+        templates: Optional[dict] = None,
+    ):
         self.telegram_token = telegram_token
         self.telegram_chat_id = telegram_chat_id
         self.smtp_conf = smtp_conf or {
@@ -97,7 +106,7 @@ class AlertDispatcher:
             "port": SMTP_PORT,
             "username": SMTP_USERNAME,
             "password": SMTP_PASSWORD,
-            "from": SMTP_FROM
+            "from": SMTP_FROM,
         }
         self.templates = templates or DEFAULT_TEMPLATES
 
@@ -110,7 +119,11 @@ class AlertDispatcher:
         channels = []
 
         # decide channels — you can make this configurable from DB per alert type
-        if self.telegram_token and self.telegram_chat_id and _should_send("telegram", severity):
+        if (
+            self.telegram_token
+            and self.telegram_chat_id
+            and _should_send("telegram", severity)
+        ):
             channels.append(("telegram", self._send_telegram))
         if self.smtp_conf.get("host") and _should_send("email", severity):
             channels.append(("email", self._send_email))
@@ -119,7 +132,11 @@ class AlertDispatcher:
             try:
                 key = _dedup_key(name, alert)
                 if redis.get(key):
-                    logger.info("Skipping duplicate alert", channel=name, correlation=alert.get("correlation_id"))
+                    logger.info(
+                        "Skipping duplicate alert",
+                        channel=name,
+                        correlation=alert.get("correlation_id"),
+                    )
                     continue
                 fn(alert)
                 # set dedup key
@@ -133,7 +150,11 @@ class AlertDispatcher:
                 logger.exception("Failed to send alert via {}: {}", name, e)
 
     # Retry wrapping around low-level send functions
-    @retry(stop=stop_after_attempt(3), wait=wait_fixed(2), retry=retry_if_exception_type(Exception))
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_fixed(2),
+        retry=retry_if_exception_type(Exception),
+    )
     def _send_telegram(self, alert: dict):
         if not self.telegram_token or not self.telegram_chat_id:
             logger.warning("Telegram not configured")
@@ -141,29 +162,39 @@ class AlertDispatcher:
         # Build template context
         ctx = {
             "link": f"{APP_BASE_URL}/admin/transactions/{alert.get('tx_id')}",
-            **alert
+            **alert,
         }
-        text = _render_template(self.templates.get("telegram", DEFAULT_TEMPLATES["telegram"]), ctx)
+        text = _render_template(
+            self.templates.get("telegram", DEFAULT_TEMPLATES["telegram"]), ctx
+        )
         url = f"https://api.telegram.org/bot{self.telegram_token}/sendMessage"
         # use text param (not json) for proper escaping; parse_mode not used (keep plain text)
-        resp = requests.post(url, data={"chat_id": self.telegram_chat_id, "text": text}, timeout=5)
+        resp = requests.post(
+            url, data={"chat_id": self.telegram_chat_id, "text": text}, timeout=5
+        )
         try:
             resp.raise_for_status()
-        except Exception as e:
+        except Exception:
             # Telegram can return helpful migration hints — log them
             logger.error("Telegram API error: {} {}", resp.status_code, resp.text)
             raise
 
-    @retry(stop=stop_after_attempt(3), wait=wait_fixed(2), retry=retry_if_exception_type(Exception))
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_fixed(2),
+        retry=retry_if_exception_type(Exception),
+    )
     def _send_email(self, alert: dict):
         if not self.smtp_conf.get("host"):
             logger.warning("SMTP not configured")
             return
         ctx = {
             "link": f"{APP_BASE_URL}/admin/transactions/{alert.get('tx_id')}",
-            **alert
+            **alert,
         }
-        html = _render_template(self.templates.get("email", DEFAULT_TEMPLATES["email"]), ctx)
+        html = _render_template(
+            self.templates.get("email", DEFAULT_TEMPLATES["email"]), ctx
+        )
         subject = f"[ALERT] Transaction {alert.get('tx_id')} - {alert.get('severity','info').upper()}"
 
         msg = MIMEText(html, "html", "utf-8")
@@ -175,7 +206,11 @@ class AlertDispatcher:
         msg["To"] = ", ".join(to)
 
         # send
-        s = smtplib.SMTP(self.smtp_conf.get("host"), int(self.smtp_conf.get("port") or SMTP_PORT), timeout=10)
+        s = smtplib.SMTP(
+            self.smtp_conf.get("host"),
+            int(self.smtp_conf.get("port") or SMTP_PORT),
+            timeout=10,
+        )
         try:
             s.ehlo()
             if self.smtp_conf.get("username"):

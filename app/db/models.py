@@ -6,8 +6,15 @@ from decimal import Decimal
 from datetime import datetime
 
 from sqlalchemy import (
-    func, Index, UniqueConstraint, ForeignKey,
-    Enum, Boolean, Integer, Numeric, DateTime, String
+    func,
+    Index,
+    UniqueConstraint,
+    ForeignKey,
+    Enum,
+    Boolean,
+    Numeric,
+    DateTime,
+    String,
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -41,7 +48,9 @@ def gen_uuid() -> str:
 class Transaction(Base):
     __tablename__ = "transactions"
 
-    id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid
+    )
     correlation_id: Mapped[str] = mapped_column(
         PG_UUID(as_uuid=False), nullable=False, unique=True, default=gen_uuid
     )
@@ -68,7 +77,10 @@ class Transaction(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     results: Mapped[List["TransactionResult"]] = relationship(
@@ -81,47 +93,81 @@ class Transaction(Base):
         UniqueConstraint("external_id", name="uq_transactions_external_id"),
     )
 
+
 # ---------- Transaction Results ----------
 class TransactionResult(Base):
     __tablename__ = "transaction_results"
 
-    id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid)
-    transaction_id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("transactions.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid
+    )
+    transaction_id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False),
+        ForeignKey("transactions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     triggered_rules: Mapped[Optional[List[Dict]]] = mapped_column(JSONB, nullable=True)
     ml_score: Mapped[Optional[Decimal]] = mapped_column(Numeric(5, 4), nullable=True)
     final_decision: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     logs: Mapped[Optional[Dict]] = mapped_column(JSONB, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
-    transaction: Mapped["Transaction"] = relationship("Transaction", back_populates="results")
+    transaction: Mapped["Transaction"] = relationship(
+        "Transaction", back_populates="results"
+    )
 
 
 # ---------- Rules ----------
 class Rule(Base):
     __tablename__ = "rules"
 
-    id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    type: Mapped[RuleType] = mapped_column(Enum(RuleType, name="ruletype_enum"), nullable=False)
+    type: Mapped[RuleType] = mapped_column(
+        Enum(RuleType, name="ruletype_enum"), nullable=False
+    )
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     params: Mapped[Dict] = mapped_column(JSONB, nullable=False, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
 
-    audits: Mapped[List["RuleAudit"]] = relationship("RuleAudit", back_populates="rule", cascade="all, delete-orphan")
+    audits: Mapped[List["RuleAudit"]] = relationship(
+        "RuleAudit", back_populates="rule", cascade="all, delete-orphan"
+    )
 
 
 # ---------- Rule Audit ----------
 class RuleAudit(Base):
     __tablename__ = "rule_audit"
 
-    id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid)
-    rule_id: Mapped[str] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("rules.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False), primary_key=True, default=gen_uuid
+    )
+    rule_id: Mapped[str] = mapped_column(
+        PG_UUID(as_uuid=False),
+        ForeignKey("rules.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     changed_by: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     change_type: Mapped[str] = mapped_column(String(20), nullable=False)
     payload_before: Mapped[Optional[Dict]] = mapped_column(JSONB, nullable=True)
     payload_after: Mapped[Optional[Dict]] = mapped_column(JSONB, nullable=True)
-    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    ts: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
     rule: Mapped["Rule"] = relationship("Rule", back_populates="audits")

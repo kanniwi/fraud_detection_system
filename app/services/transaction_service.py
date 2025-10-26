@@ -1,7 +1,7 @@
 """
 Сервис для работы с транзакциями
 """
-import uuid
+
 from datetime import datetime, timezone
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -17,15 +17,14 @@ def create_transaction(payload, correlation_id: str, db):
     TX_RECEIVED.inc()
 
     now = datetime.now(timezone.utc)
-    
+
     # Проверка timestamp
     if not payload.timestamp:
         transaction_time = now
     else:
         if payload.timestamp > now:
             raise HTTPException(
-                status_code=400, 
-                detail="timestamp must not be in the future"
+                status_code=400, detail="timestamp must not be in the future"
             )
         transaction_time = payload.timestamp
 
@@ -35,10 +34,7 @@ def create_transaction(payload, correlation_id: str, db):
             select(TxModel).where(TxModel.external_id == payload.external_id)
         ).scalar_one_or_none()
         if existing:
-            raise HTTPException(
-                status_code=409, 
-                detail="Duplicate external_id"
-            )
+            raise HTTPException(status_code=409, detail="Duplicate external_id")
 
     # create DB record
     tx = TxModel(
@@ -57,14 +53,7 @@ def create_transaction(payload, correlation_id: str, db):
 
     # enqueue: worker will receive (tx_id, correlation_id)
     job = task_queue.enqueue(
-        "app.tasks.process_transaction", 
-        tx.id, 
-        correlation_id, 
-        job_timeout=300
+        "app.tasks.process_transaction", tx.id, correlation_id, job_timeout=300
     )
 
-    return {
-        "transaction_id": tx.id,
-        "correlation_id": correlation_id,
-        "job_id": job.id
-    }
+    return {"transaction_id": tx.id, "correlation_id": correlation_id, "job_id": job.id}

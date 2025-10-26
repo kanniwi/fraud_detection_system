@@ -202,12 +202,12 @@
             box-shadow: 0 8px 16px rgba(0,0,0,0.2);
             border-radius: 8px;
             z-index: 1000;
-            margin-top: 0;  /* ✅ Убираем зазор */
-            padding-top: 5px;  /* ✅ Добавляем внутренний отступ сверху */
+            margin-top: 0;  
+            padding-top: 5px;  
         }
 
         .dropdown:hover .dropdown-menu,
-        .dropdown-menu:hover {  /* ✅ Меню остается открытым при наведении на него */
+        .dropdown-menu:hover {  
             display: block;
         }
 
@@ -242,7 +242,7 @@
         <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
         <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
         <a href="/metrics" class="nav-link">📊 Metrics</a>
-        <!-- Dropdown для админских функций -->
+
         <div class="dropdown">
             <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
             <div class="dropdown-menu">
@@ -381,7 +381,7 @@
 {% endif %}
 
 <script>
-// Set progress bar widths on page load
+
 document.addEventListener('DOMContentLoaded', function() {
     const progressBars = document.querySelectorAll('.progress-fill[data-width]');
     progressBars.forEach(bar => {

@@ -1,6 +1,7 @@
 """
 Зависимости для FastAPI endpoints
 """
+
 import uuid
 from fastapi import Request
 from app.logger import logger

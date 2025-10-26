@@ -24,12 +24,14 @@ app = FastAPI(title="Fraud Detection API")
 # Регистрируем middleware
 app.add_middleware(CorrelationIdMiddleware)
 
+
 # Startup event: очистка старых метрик
 @app.on_event("startup")
 def startup_event():
     """Очищаем старые файлы метрик при старте приложения"""
     cleanup_metrics()
     logger.info("✅ Application started, metrics cleaned")
+
 
 # Подключаем роутеры
 app.include_router(web_router)  # / и /metrics (web UI)

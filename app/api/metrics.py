@@ -1,6 +1,7 @@
 """
 API для метрик Prometheus
 """
+
 from fastapi import APIRouter
 from app.metrics import metrics_response
 

@@ -27,7 +27,6 @@ docker-compose up --build
 |--------|---
 | ⚙️Админ-панель | http://localhost:8000
 | 📋 API Docs | http://localhost:8000/docs
-| 📊 Grafana | http://localhost:3000
 
 ---
 
@@ -91,25 +90,6 @@ curl -X POST http://localhost:8000/transactions \
 
 ---
 
-## 📊 Мониторинг
-
-### Grafana дашборд
-
-1. Откройте http://localhost:3000 (admin/admin)
-2. Выберите **"Fraud Detection Dashboard"**
-3. Просматривайте метрики в реальном времени
-
-### Prometheus метрики
-
-```
-tx_received_total         - полученные транзакции
-tx_processed_total        - обработанные транзакции
-tx_errors_total           - ошибки обработки
-notifications_sent_total  - отправленные уведомления
-```
-
----
-
 ## 🔔 Настройка уведомлений
 
 ### Telegram
@@ -128,58 +108,6 @@ SMTP_USERNAME=your_email@gmail.com
 SMTP_PASSWORD=your_app_password
 ALERT_EMAIL=recipient@example.com
 ```
-
----
-
-## 📦 Структура проекта
-
-```
-app/
-├── main.py                    # ✅ FastAPI приложение (точка входа, подключение роутеров)
-├── api/                       # ✅ REST API эндпоинты
-│   ├── transactions.py        #    POST /transactions
-│   └── metrics.py             #    GET /metrics/prometheus
-├── routers/                   # ✅ Веб-интерфейс (HTML страницы)
-│   ├── web.py                 #    GET / (главная), GET /metrics (дашборд)
-│   └── admin/                 #    Админ-панель
-│       ├── rules.py           #    Управление правилами
-│       ├── transactions.py    #    Просмотр транзакций
-│       ├── models.py          #    Загрузка ML-моделей
-│       └── exports.py         #    Экспорт в CSV
-├── services/                  # ✅ Бизнес-логика
-│   ├── stats_service.py       #    Статистика для дашборда
-│   └── transaction_service.py #    Создание транзакций
-├── core/                      # ✅ Конфигурация и зависимости
-│   ├── config.py              #    Redis, Queue
-│   └── dependencies.py        #    get_logger, get_correlation_id
-├── utils/                     # ✅ Утилиты
-│   └── audit.py               #    Аудит изменений правил
-├── db/                        # ✅ Модели БД и миграции
-│   ├── db.py                  #    SQLAlchemy engine, session
-│   ├── models.py              #    Transaction, Rule, RuleAudit
-│   └── migrations/            #    Alembic миграции
-├── templates/                 # ✅ Jinja2 HTML-шаблоны
-│   ├── index.html
-│   ├── rules_list.html
-│   ├── transactions.html
-│   ├── results.html
-│   └── ...
-├── static/                    # ✅ ML-модели (.pkl файлы)
-│   └── fraud_model_v*.pkl
-├── rules_engine.py            # ✅ Движок правил (Threshold, Pattern, ML, Composite)
-├── tasks.py                   # ✅ Фоновая обработка (RQ worker)
-├── notifications.py           # ✅ Отправка уведомлений (Telegram, Email)
-├── metrics.py                 # ✅ Prometheus метрики
-├── logger.py                  # ✅ Структурированное логирование (loguru)
-├── middleware.py              # ✅ Correlation ID middleware
-├── schemas.py                 # ✅ Pydantic схемы валидации
-├── worker.py                  # ✅ RQ worker runner
-└── seed_rules.py              # ✅ Инициализация правил при старте Уведомления
-
-docker-compose.yml         # Оркестрация
-Dockerfile                 # Образ приложения
-```
-
 ---
 
 ## 🔑 Ключевые возможности

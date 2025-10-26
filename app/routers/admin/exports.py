@@ -1,6 +1,7 @@
 """
 Админ-панель: экспорт данных
 """
+
 import json
 import csv
 from io import StringIO
@@ -23,11 +24,24 @@ def export_transactions_csv(request: Request, db=Depends(get_db)):
     writer = csv.writer(output)
 
     # headers
-    writer.writerow([
-        "id", "correlation_id", "external_id", "amount", "currency",
-        "from_account", "to_account", "type", "status", "timestamp",
-        "created_at", "final_decision", "ml_score", "triggered_rules"
-    ])
+    writer.writerow(
+        [
+            "id",
+            "correlation_id",
+            "external_id",
+            "amount",
+            "currency",
+            "from_account",
+            "to_account",
+            "type",
+            "status",
+            "timestamp",
+            "created_at",
+            "final_decision",
+            "ml_score",
+            "triggered_rules",
+        ]
+    )
 
     for tx in txs:
         triggered_rules = ""
@@ -39,22 +53,35 @@ def export_transactions_csv(request: Request, db=Depends(get_db)):
             final_decision = result.final_decision or ""
             ml_score = str(result.ml_score) if result.ml_score else ""
             if result.triggered_rules:
-                triggered_rules = "; ".join([
-                    r.get("rule_name", "") for r in result.triggered_rules
-                ])
+                triggered_rules = "; ".join(
+                    [r.get("rule_name", "") for r in result.triggered_rules]
+                )
 
-        writer.writerow([
-            tx.id, tx.correlation_id, tx.external_id or "", tx.amount, tx.currency,
-            tx.from_account, tx.to_account, tx.type, tx.status.name, tx.timestamp,
-            tx.created_at, final_decision, ml_score, triggered_rules
-        ])
+        writer.writerow(
+            [
+                tx.id,
+                tx.correlation_id,
+                tx.external_id or "",
+                tx.amount,
+                tx.currency,
+                tx.from_account,
+                tx.to_account,
+                tx.type,
+                tx.status.name,
+                tx.timestamp,
+                tx.created_at,
+                final_decision,
+                ml_score,
+                triggered_rules,
+            ]
+        )
 
     output.seek(0)
     log.info({"event": "export_transactions", "count": len(txs)})
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=transactions.csv"}
+        headers={"Content-Disposition": "attachment; filename=transactions.csv"},
     )
 
 
@@ -66,20 +93,27 @@ def export_rules_csv(request: Request, db=Depends(get_db)):
     output = StringIO()
     writer = csv.writer(output)
 
-    writer.writerow([
-        "id", "name", "type", "active", "params", "created_at", "updated_at"
-    ])
+    writer.writerow(
+        ["id", "name", "type", "active", "params", "created_at", "updated_at"]
+    )
 
     for rule in rules:
-        writer.writerow([
-            rule.id, rule.name, rule.type.name, rule.active,
-            json.dumps(rule.params), rule.created_at, rule.updated_at
-        ])
+        writer.writerow(
+            [
+                rule.id,
+                rule.name,
+                rule.type.name,
+                rule.active,
+                json.dumps(rule.params),
+                rule.created_at,
+                rule.updated_at,
+            ]
+        )
 
     output.seek(0)
     log.info({"event": "export_rules", "count": len(rules)})
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=rules.csv"}
+        headers={"Content-Disposition": "attachment; filename=rules.csv"},
     )
