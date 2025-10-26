@@ -27,6 +27,7 @@ docker-compose up --build
 |--------|---
 | ⚙️Админ-панель | http://localhost:8000
 | 📋 API Docs | http://localhost:8000/docs
+| 📊 Grafana | http://localhost:3000
 
 ---
 
