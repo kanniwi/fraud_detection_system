@@ -10,7 +10,8 @@
 
 ```bash
 # Клонировать репозиторий
-git clone <repository-url>
+git clone https://git.codenrock.com/it-one-cup-code-analyst-1568/cnrprod1760717702-team-89285/repozitorij-dlya-raboty-7408/-/tree/master
+
 cd fraud-detection-system
 
 # Скопировать .env (опционально)
